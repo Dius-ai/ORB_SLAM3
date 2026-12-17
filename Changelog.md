@@ -1,18 +1,10 @@
 # ORB-SLAM3
 Details of changes between the different versions.
 
-### V1.1, 18th August 2025 (Modernization Update)
+### V1.1 (Dius-ai fork)
 
-- **Complete C++23 modernization**: Upgraded from C++11 to C++23 standard across entire codebase
-- **OpenCV 4.6.0 compatibility**: Updated all OpenCV headers to modern API (opencv2/opencv.hpp)
-- **Build system modernization**: CMake configurations updated for C++23 and latest dependencies
-- **Third-party library updates**: DBoW2, g2o, and Sophus libraries updated for C++23 compatibility
-- **Code compliance fixes**: Resolved namespace issues, mutex declarations, and C++17/C++23 strict type checking
-- **Dependencies update**: All dependencies moved to latest stable versions (Eigen3 3.4.0, OpenCV 4.6.0)
-- **Cross-platform testing**: Verified compatibility on Ubuntu 24.04 LTS with modern toolchain
-- **Performance improvements**: Benefits from latest OpenCV optimizations and modern C++ features
-
-All original functionality preserved with enhanced performance and modern development environment compatibility.
+- C++17 build with OpenCV 4 headers, for Ubuntu 24.04.
+- Loop-closing, covisibility, matching and atlas-save bug fixes (see README, "About this fork").
 
 ### V1.0, 22th December 2021
 

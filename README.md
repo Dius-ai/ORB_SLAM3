@@ -5,16 +5,20 @@
 
 The [Changelog](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/Changelog.md) describes the features of each version.
 
-## 🆕 Modernization Update (2025)
-This version has been **modernized and updated** to work with the latest C++ standards and dependencies:
+## About this fork
+Upstream ORB-SLAM3 V1.0 with these changes:
 
-- **C++23 Standard**: Upgraded from C++11 to the latest C++23 standard with full compatibility
-- **OpenCV 4.6.0**: Updated to use the latest OpenCV version with modern headers and APIs
-- **Modern Dependencies**: All dependencies updated to their latest stable versions
-- **Build System Modernized**: CMake configuration updated for modern C++ standards
-- **Cross-platform Compatibility**: Tested on Ubuntu 24.04 with latest toolchain
-
-All original functionality is preserved while providing better performance, modern C++ features, and compatibility with the latest development environments.
+- Builds as C++17 with OpenCV 4 headers; targets Ubuntu 24.04 (GCC 13, OpenCV 4.6, Eigen 3.4).
+- `LoopClosing::mnFullBAIdx` is an `int` (was `bool`), so a newer full BA request aborts a stale one.
+- `System::Shutdown` stops and joins the viewer thread, which closes its own windows; upstream segfaulted on exit.
+- Bug fixes from [fishmarch/ORB_SLAM3_Fixed](https://github.com/fishmarch/ORB_SLAM3_Fixed):
+  - `Sim3Solver`: inverted `bDifferentKFs` flag dropped matches when each map point came from a different keyframe.
+  - `ORBmatcher::SearchForTriangulation`: matched keypoints in KF2 were never marked, allowing duplicate matches.
+  - `ORBmatcher::SearchByProjection`: skips map points already matched in the current frame.
+  - `KeyFrame::UpdateConnections`: covisibility links below the threshold were kept one-directional; they are now dropped (the fallback best keyframe stays in both directions).
+  - `KeyFrameDatabase::DetectNBestCandidates`: a bad keyframe made the selection loop stop advancing; candidates with few common words now get a score.
+  - `Settings::camera2DistortionCoef` returned camera 1's coefficients; printing rectified stereo settings no longer touches camera 2.
+  - `Map::PreSave` / `MapPoint::PreSave`: no iterator invalidation while map points are culled during atlas save.
 
 ORB-SLAM3 is the first real-time SLAM library able to perform **Visual, Visual-Inertial and Multi-Map SLAM** with **monocular, stereo and RGB-D** cameras, using **pin-hole and fisheye** lens models. In all sensor configurations, ORB-SLAM3 is as robust as the best systems available in the literature, and significantly more accurate. 
 
@@ -64,8 +68,8 @@ If you use ORB-SLAM3 in an academic work, please cite:
 # 2. Prerequisites
 We have tested the library in **Ubuntu 24.04** (and previously on Ubuntu 16.04 and 18.04), but it should be easy to compile on other platforms. A powerful computer (e.g. i7) will ensure real-time performance and provide more stable and accurate results.
 
-## C++23 Compiler
-This modernized version uses **C++23 standard** with modern threading and chrono functionalities. Requires GCC 11+ or Clang 14+ with C++23 support.
+## C++17 Compiler
+A C++17 compiler is required (GCC 9+ or Clang 10+).
 
 ## Pangolin
 We use [Pangolin](https://github.com/stevenlovegrove/Pangolin) for visualization and user interface. Download and install instructions can be found at: https://github.com/stevenlovegrove/Pangolin.
@@ -99,7 +103,7 @@ git clone https://github.com/UZ-SLAMLab/ORB_SLAM3.git ORB_SLAM3
 
 **Prerequisites for modern build:**
 - CMake 3.16 or later
-- GCC 11+ or Clang 14+ with C++23 support
+- A C++17 compiler
 - OpenCV 4.6.0+ development packages
 - Eigen3 3.4.0+ development packages
 - Boost serialization libraries
@@ -111,7 +115,7 @@ chmod +x build.sh
 ./build.sh
 ```
 
-This will create **libORB_SLAM3.so** at *lib* folder and the executables in *Examples* folder. The build system has been modernized to use C++23 standard and latest OpenCV APIs.
+This will create **libORB_SLAM3.so** at *lib* folder and the executables in *Examples* folder.
 
 # 4. Running ORB-SLAM3 with your camera
 
@@ -251,23 +255,3 @@ A flag in `include\Config.h` activates time measurements. It is necessary to unc
 
 # 9. Calibration
 You can find a tutorial for visual-inertial calibration and a detailed description of the contents of valid configuration files at  `Calibration_Tutorial.pdf`
-
-# 10. Modernization Notes (2025)
-
-This version has been comprehensively modernized from the original C++11/OpenCV 3.x codebase to support the latest standards and libraries:
-
-## Key Changes Made:
-- **C++ Standard**: Upgraded from C++11 to C++23 across all CMakeLists.txt files
-- **OpenCV Headers**: Replaced all legacy headers (`opencv2/core/core.hpp`, etc.) with modern `opencv2/opencv.hpp`
-- **Build System**: Updated CMake minimum version requirements and compiler flags
-- **Dependencies**: All third-party libraries (DBoW2, g2o, Sophus) updated for C++23 compatibility
-- **Code Compatibility**: Fixed namespace issues, mutex declarations, and C++17/C++23 compliance
-
-## Tested Environment:
-- **OS**: Ubuntu 24.04 LTS
-- **Compiler**: GCC 11+ with C++23 support
-- **OpenCV**: 4.6.0
-- **Eigen3**: 3.4.0
-- **CMake**: 3.16+
-
-All original functionality is preserved while providing access to modern C++23 features and improved performance with the latest OpenCV optimizations.
