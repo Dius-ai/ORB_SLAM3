@@ -380,6 +380,10 @@ void Viewer::Run()
             break;
     }
 
+    // Windows belong to this thread's GL/Qt context: tear them down here, not at process exit.
+    cv::destroyAllWindows();
+    pangolin::DestroyWindow("ORB-SLAM3: Map Viewer");
+
     SetFinish();
 }
 

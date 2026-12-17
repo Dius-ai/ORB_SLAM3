@@ -523,12 +523,18 @@ void System::Shutdown()
 
     mpLocalMapper->RequestFinish();
     mpLoopCloser->RequestFinish();
-    /*if(mpViewer)
+    // The viewer's Stop button calls Shutdown() from the viewer thread itself: only request, don't wait.
+    if(mpViewer)
     {
         mpViewer->RequestFinish();
-        while(!mpViewer->isFinished())
-            usleep(5000);
-    }*/
+        if(mptViewer && std::this_thread::get_id() != mptViewer->get_id())
+        {
+            while(!mpViewer->isFinished())
+                usleep(5000);
+            if(mptViewer->joinable())
+                mptViewer->join();
+        }
+    }
 
     // Wait until all thread have effectively stopped
     /*while(!mpLocalMapper->isFinished() || !mpLoopCloser->isFinished() || mpLoopCloser->isRunningGBA())
