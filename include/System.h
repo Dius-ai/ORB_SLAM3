@@ -135,9 +135,10 @@ public:
     void ResetActiveMap();
 
     // All threads will be requested to finish.
-    // It waits until all threads have finished.
+    // It waits until all threads have finished, including a running global BA unless bAbortGBA is set:
+    // then the GBA is stopped early and the map keeps its pre-GBA poses (fast exit on a live robot).
     // This function must be called before saving the trajectory.
-    void Shutdown();
+    void Shutdown(bool bAbortGBA = false);
     bool isShutDown();
 
     // Save camera trajectory in the TUM RGB-D dataset format.

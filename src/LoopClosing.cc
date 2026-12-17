@@ -989,6 +989,8 @@ void LoopClosing::CorrectLoop()
             mpThreadGBA->detach();
             delete mpThreadGBA;
         }
+        mpThreadGBA = nullptr;
+        mbRunningGBA = false; // a relaunch sets it again; the aborted thread exits on the index check
         cout << "  Done!!" << endl;
     }
 
@@ -1240,6 +1242,8 @@ void LoopClosing::MergeLocal()
             mpThreadGBA->detach();
             delete mpThreadGBA;
         }
+        mpThreadGBA = nullptr;
+        mbRunningGBA = false; // a relaunch sets it again; the aborted thread exits on the index check
         bRelaunchBA = true;
     }
 
@@ -1813,6 +1817,8 @@ void LoopClosing::MergeLocal2()
             mpThreadGBA->detach();
             delete mpThreadGBA;
         }
+        mpThreadGBA = nullptr;
+        mbRunningGBA = false; // a relaunch sets it again; the aborted thread exits on the index check
         bRelaunchBA = true;
     }
 
@@ -2310,7 +2316,10 @@ void LoopClosing::RunGlobalBundleAdjustment(Map* pActiveMap, unsigned long nLoop
             return;
 
         if(!bImuInit && pActiveMap->isImuInitialized())
+        {
+            mbRunningGBA = false;
             return;
+        }
 
         if(!mbStopGBA)
         {
@@ -2527,6 +2536,12 @@ void LoopClosing::SetFinish()
 {
     std::unique_lock<std::mutex> lock(mMutexFinish);
     mbFinished = true;
+}
+
+void LoopClosing::AbortGBA()
+{
+    std::unique_lock<std::mutex> lock(mMutexGBA);
+    mbStopGBA = true;
 }
 
 bool LoopClosing::isFinished()

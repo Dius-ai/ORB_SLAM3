@@ -10,7 +10,9 @@ Upstream ORB-SLAM3 V1.0 with these changes:
 
 - Builds as C++17 with OpenCV 4 headers; targets Ubuntu 24.04 (GCC 13, OpenCV 4.6, Eigen 3.4).
 - `LoopClosing::mnFullBAIdx` is an `int` (was `bool`), so a newer full BA request aborts a stale one.
-- `System::Shutdown` stops and joins the viewer thread, which closes its own windows; upstream segfaulted on exit.
+- `System::Shutdown(bool bAbortGBA = false)` waits for local mapping, loop closing and a running global BA before returning, so saved trajectories and atlases are final; with `bAbortGBA` the global BA is stopped early and the map keeps its pre-GBA poses (fast stop on a live robot). The viewer gets 2 s to close its own windows, then is detached; upstream returned immediately and segfaulted on exit.
+- On the robot, construct `System` with `bUseViewer = false`. On Wayland the Pangolin viewer blocks in buffer swap while its window is hidden; Shutdown still saves results, but the process can hang at exit.
+- `LoopClosing`: aborting a global BA clears the running flag and thread pointer, so a later loop no longer detaches a deleted thread and `isRunningGBA()` no longer stays true forever.
 - Bug fixes from [fishmarch/ORB_SLAM3_Fixed](https://github.com/fishmarch/ORB_SLAM3_Fixed):
   - `Sim3Solver`: inverted `bDifferentKFs` flag dropped matches when each map point came from a different keyframe.
   - `ORBmatcher::SearchForTriangulation`: matched keypoints in KF2 were never marked, allowing duplicate matches.

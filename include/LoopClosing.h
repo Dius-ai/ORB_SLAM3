@@ -80,6 +80,9 @@ public:
 
     void RequestFinish();
 
+    // Stop a running global BA early; its result is discarded and the map keeps the pre-GBA poses.
+    void AbortGBA();
+
     bool isFinished();
 
     Viewer* mpViewer;

@@ -512,7 +512,7 @@ void System::ResetActiveMap()
     mbResetActiveMap = true;
 }
 
-void System::Shutdown()
+void System::Shutdown(bool bAbortGBA)
 {
     {
         std::unique_lock<std::mutex> lock(mMutexReset);
@@ -523,33 +523,41 @@ void System::Shutdown()
 
     mpLocalMapper->RequestFinish();
     mpLoopCloser->RequestFinish();
+
+    // Once loop closing has stopped no new global BA can be launched, so the GBA state below is final.
+    while(!mpLocalMapper->isFinished() || !mpLoopCloser->isFinished())
+        usleep(5000);
+
+    if(mpLoopCloser->isRunningGBA())
+    {
+        cout << (bAbortGBA ? "Shutdown: aborting global BA" : "Shutdown: waiting for global BA") << endl;
+        if(bAbortGBA)
+            mpLoopCloser->AbortGBA();
+        while(mpLoopCloser->isRunningGBA())
+            usleep(5000);
+    }
+
     // The viewer's Stop button calls Shutdown() from the viewer thread itself: only request, don't wait.
     if(mpViewer)
     {
         mpViewer->RequestFinish();
         if(mptViewer && std::this_thread::get_id() != mptViewer->get_id())
         {
-            while(!mpViewer->isFinished())
+            // On Wayland, buffer swap blocks while the window is hidden: never let the viewer hold up shutdown.
+            for(int i = 0; i < 400 && !mpViewer->isFinished(); i++)
                 usleep(5000);
-            if(mptViewer->joinable())
-                mptViewer->join();
+            if(mpViewer->isFinished())
+            {
+                if(mptViewer->joinable())
+                    mptViewer->join();
+            }
+            else
+            {
+                cout << "Shutdown: viewer not responding, detaching it" << endl;
+                mptViewer->detach();
+            }
         }
     }
-
-    // Wait until all thread have effectively stopped
-    /*while(!mpLocalMapper->isFinished() || !mpLoopCloser->isFinished() || mpLoopCloser->isRunningGBA())
-    {
-        if(!mpLocalMapper->isFinished())
-            cout << "mpLocalMapper is not finished" << endl;*/
-        /*if(!mpLoopCloser->isFinished())
-            cout << "mpLoopCloser is not finished" << endl;
-        if(mpLoopCloser->isRunningGBA()){
-            cout << "mpLoopCloser is running GBA" << endl;
-            cout << "break anyway..." << endl;
-            break;
-        }*/
-        /*usleep(5000);
-    }*/
 
     if(!mStrSaveAtlasToFile.empty())
     {
